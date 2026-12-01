@@ -1,8 +1,5 @@
 /**
- * Contact form submission.
- *
- * Verifies the Cloudflare Turnstile token server-side before writing, so the
- * widget cannot be bypassed by calling Directus directly.
+ * Contact form submission with server-side Turnstile verification.
  */
 const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";

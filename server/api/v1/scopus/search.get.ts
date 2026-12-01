@@ -1,9 +1,5 @@
 /**
- * Server-side Scopus search proxy.
- *
- * The Elsevier API key must never reach the browser, and must never be
- * committed to the repository — it is read from KANDAGA_SCOPUS_API_KEY
- * (or NUXT_SCOPUS_API_KEY) in the environment only.
+ * Server-side proxy for the Scopus search API.
  */
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -24,13 +20,14 @@ export default defineEventHandler(async (event) => {
   if (!query) {
     throw createError({ statusCode: 400, message: "Missing query" });
   }
+  const resultCount = Math.min(Math.max(Number(count) || 12, 1), 25);
 
   try {
     return await $fetch("https://api.elsevier.com/content/search/scopus", {
-      query: { query, count, apiKey },
+      query: { query, count: resultCount, apiKey },
     });
   } catch (error: any) {
-    // Do not leak upstream error payloads to the client.
+    // Upstream errors are logged server-side only.
     console.error("[scopus]", error?.message);
     throw createError({
       statusCode: error?.response?.status ?? 502,

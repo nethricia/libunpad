@@ -1,8 +1,6 @@
 /**
- * Baseline security headers.
- *
- * A CSP is included to limit the impact of any remaining HTML injection:
- * scripts are restricted to self plus the third-party embeds the site uses.
+ * Baseline security headers, including a CSP scoped to the third-party
+ * embeds the site uses.
  */
 const CSP = [
   "default-src 'self'",

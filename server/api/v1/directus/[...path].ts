@@ -1,16 +1,81 @@
 /** Methods that carry a request body. */
 const BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 
+/** Largest request body the proxy forwards (Directus file uploads). */
+const MAX_BODY_BYTES = 25 * 1024 * 1024;
+
+/** Largest JSON body accepted for validated row updates. */
+const MAX_PATCH_BYTES = 64 * 1024;
+
+/**
+ * Directus endpoints that this proxy does not expose. Directus is
+ * administered directly on its own origin, not through the public site.
+ */
+const SYSTEM_SEGMENTS = new Set([
+  "access",
+  "activity",
+  "collections",
+  "comments",
+  "extensions",
+  "fields",
+  "flows",
+  "folders",
+  "graphql",
+  "mail",
+  "notifications",
+  "operations",
+  "panels",
+  "permissions",
+  "policies",
+  "presets",
+  "relations",
+  "revisions",
+  "roles",
+  "schema",
+  "server",
+  "settings",
+  "shares",
+  "translations",
+  "utils",
+  "versions",
+  "webhooks",
+]);
+
+/** Collections the public site may create rows in. */
+const PUBLIC_CREATE = new Set([
+  "data_kunjungan",
+  "data_kunjungan_panduan_libtour",
+  "data_keanggotaan",
+  "data_komplain",
+  "list_peminjaman_loker",
+  "log_dspace_items",
+  "peminjaman_ruangan",
+  "pengajuan_kelas_literasi_informasi",
+  "pengajuan_pemeriksaan_turnitin",
+  "pengajuan_surat_bebas_pustaka",
+  "survey_kunjungan",
+]);
+
+/** Collections the public site may update rows in, and the writable fields. */
+const PUBLIC_UPDATE: Record<string, Set<string>> = {
+  list_kesediaan_loker: new Set(["status_loker", "npm_peminjam", "nama_peminjam"]),
+  log_dspace_items: new Set(["submitted"]),
+  piket_layanan: new Set(["jumlah_kunjungan"]),
+};
+
+/** /auth/<action> actions used by the staff login flow. */
+const PUBLIC_AUTH_ACTIONS = new Set(["login", "logout", "refresh"]);
+
+/** The only user fields served through the proxy. */
+const USER_FIELDS = ["id", "first_name", "last_name"];
+
 /**
  * Directus proxy.
  *
- * Purpose: keep the Directus service token out of the browser.
- *
- * This is a transparent pass-through. Access rules are exactly what they were
- * before (the client previously had the same token directly), so nothing that
- * used to load stops loading. If a caller sends their own Directus token
- * (staff login), that token is forwarded instead, so Directus still enforces
- * that user's permissions.
+ * Public traffic uses the service token, restricted to the allow-lists above.
+ * Requests that carry a caller's own Directus token (staff sessions) are
+ * forwarded as-is, so Directus applies that user's permissions. The token
+ * itself stays in the server environment.
  */
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -35,14 +100,111 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: "Not found" });
   }
 
+  const requestUrl = getRequestURL(event);
+
+  let segments: string[];
+  try {
+    segments = path.split("/").map((segment) => decodeURIComponent(segment));
+  } catch {
+    throw createError({ statusCode: 400, message: "Invalid path" });
+  }
+  if (segments.some((segment) => segment === "." || segment === "..")) {
+    throw createError({ statusCode: 403, message: "Forbidden" });
+  }
+
+  const top = segments[0].toLowerCase();
+  const sub = segments[1] ?? "";
+  const clientAuth = getHeader(event, "authorization");
+
+  // 1) System endpoints stay off the proxy for every caller.
+  if (SYSTEM_SEGMENTS.has(top)) {
+    throw createError({ statusCode: 403, message: "Forbidden" });
+  }
+  if (top === "items" && sub.toLowerCase().startsWith("directus_")) {
+    throw createError({ statusCode: 403, message: "Forbidden" });
+  }
+  if (top === "users" && event.method !== "GET") {
+    throw createError({ statusCode: 403, message: "Forbidden" });
+  }
+
+  // 2) Requests without their own token use the service token and the
+  //    allow-lists above. Requests with a token are forwarded unchanged.
+  let validatedBody: string | undefined;
+
+  if (!clientAuth) {
+    const forbidden = () =>
+      createError({ statusCode: 403, message: "Forbidden" });
+
+    if (top === "users") {
+      if (event.method === "GET" && sub.toLowerCase() === "me") {
+        throw createError({ statusCode: 401, message: "Unauthorized" });
+      }
+      if (event.method !== "GET" || (sub && segments.length > 2)) {
+        throw forbidden();
+      }
+      // Serve the name fields only, regardless of what was requested.
+      const requestedFields = requestUrl.searchParams
+        .getAll("fields")
+        .flatMap((value) => value.split(","))
+        .filter(Boolean);
+      if (requestedFields.some((field) => !USER_FIELDS.includes(field))) {
+        throw forbidden();
+      }
+      requestUrl.searchParams.set("fields", USER_FIELDS.join(","));
+    } else if (top === "files") {
+      if (event.method !== "POST" || sub) throw forbidden();
+    } else if (top === "assets") {
+      if (event.method !== "GET" && event.method !== "HEAD") throw forbidden();
+    } else if (top === "auth") {
+      if (
+        event.method !== "POST" ||
+        !PUBLIC_AUTH_ACTIONS.has(sub.toLowerCase())
+      ) {
+        throw forbidden();
+      }
+    } else if (top === "items") {
+      const collection = sub.toLowerCase();
+      if (!collection) {
+        throw createError({ statusCode: 404, message: "Not found" });
+      }
+      if (event.method === "PATCH") {
+        const writable = PUBLIC_UPDATE[collection];
+        if (!writable) throw forbidden();
+
+        // Updates are validated field-by-field before forwarding.
+        const raw = await readRawBody(event);
+        if (!raw || raw.length > MAX_PATCH_BYTES) {
+          throw createError({ statusCode: 400, message: "Invalid body" });
+        }
+        let parsed: Record<string, unknown>;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          throw createError({ statusCode: 400, message: "Invalid body" });
+        }
+        const keys = Object.keys(parsed ?? {});
+        if (!keys.length || keys.some((key) => !writable.has(key))) {
+          throw forbidden();
+        }
+        validatedBody = JSON.stringify(parsed);
+      } else if (
+        event.method !== "GET" &&
+        event.method !== "HEAD" &&
+        !(event.method === "POST" && PUBLIC_CREATE.has(collection))
+      ) {
+        throw forbidden();
+      }
+    } else {
+      throw forbidden();
+    }
+  }
+
   // Rebuild the target URL from the raw query string (h3's getQuery would
   // parse JSON-looking values such as `filter` into objects and drop them).
   const target = new URL(`${directusUrl}/${path}`);
-  getRequestURL(event).searchParams.forEach((value, key) => {
+  requestUrl.searchParams.forEach((value, key) => {
     target.searchParams.append(key, value);
   });
-
-  const clientAuth = getHeader(event, "authorization");
 
   // Uploads (multipart/form-data) can be large PDFs. Buffering them with
   // readRawBody doubles memory use (body + fetch copy) and, worse, leaves the
@@ -50,8 +212,13 @@ export default defineEventHandler(async (event) => {
   // — undici then aborts the upstream request and the proxy surfaces a 502.
   //
   // Stream the body straight through instead and drop the framing headers so
-  // fetch frames the request itself.
+  // fetch frames the request itself. Validated PATCH bodies are forwarded
+  // from the parsed copy instead.
   if (BODY_METHODS.has(event.method)) {
+    const contentLength = Number(getHeader(event, "content-length") ?? 0);
+    if (contentLength > MAX_BODY_BYTES) {
+      throw createError({ statusCode: 413, message: "Payload too large" });
+    }
     delete event.node.req.headers["content-length"];
     delete event.node.req.headers["transfer-encoding"];
   }
@@ -61,8 +228,9 @@ export default defineEventHandler(async (event) => {
       headers: {
         authorization: clientAuth || `Bearer ${serviceToken}`,
       },
-      // Streams the request body (sets `duplex: "half"`) instead of buffering.
-      streamRequest: true,
+      ...(validatedBody !== undefined
+        ? { body: validatedBody }
+        : { streamRequest: true }),
     });
   } catch (error: any) {
     // The thrown H3 error hides the real network error inside `cause`.

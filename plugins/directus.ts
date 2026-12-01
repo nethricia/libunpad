@@ -12,20 +12,33 @@ import {
 /**
  * Directus client for the browser.
  *
- * Points at the authenticated server proxy (/api/v1/directus) and carries no
- * token — the proxy decides what the caller may do.
+ * Points at the server proxy (/api/v1/directus). Logged-in staff requests
+ * carry their Directus token; anonymous requests carry none.
  *
- * `useRequestFetch()` is used instead of the global `$fetch` so the session
- * cookie is forwarded during SSR; without it, authenticated reads 401 while
+ * `useRequestFetch()` is used instead of the global `$fetch` so cookies are
+ * forwarded during SSR; without it, authenticated reads 401 while
  * server-rendering.
  */
 export default defineNuxtPlugin(() => {
   const requestUrl = useRequestURL();
   const baseUrl = new URL("/api/v1/directus", requestUrl.origin).toString();
   const requestFetch = useRequestFetch();
+  const publicConfig = useRuntimeConfig().public;
+  const cookieName =
+    (publicConfig.directus as { cookieNameToken?: string } | undefined)
+      ?.cookieNameToken ?? "directus_token";
+  const token = useCookie<string | null>(cookieName);
+
+  const fetchWithStaffToken: typeof globalThis.fetch = (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (token.value) {
+      headers.set("authorization", `Bearer ${token.value}`);
+    }
+    return requestFetch(input as RequestInfo, { ...init, headers });
+  };
 
   const directus = createDirectus(baseUrl, {
-    globals: { fetch: requestFetch as unknown as typeof globalThis.fetch },
+    globals: { fetch: fetchWithStaffToken as unknown as typeof globalThis.fetch },
   }).with(rest());
 
   return {
