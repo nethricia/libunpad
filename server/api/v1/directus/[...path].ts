@@ -66,8 +66,12 @@ const PUBLIC_UPDATE: Record<string, Set<string>> = {
 /** /auth/<action> actions used by the staff login flow. */
 const PUBLIC_AUTH_ACTIONS = new Set(["login", "logout", "refresh"]);
 
-/** The only user fields served through the proxy. */
-const USER_FIELDS = ["id", "first_name", "last_name"];
+/**
+ * The only user fields served through the proxy.
+ * `nomor_induk` (NIP) is included because it is printed on public letters
+ * (surat bebas pustaka / turnitin).
+ */
+const USER_FIELDS = ["id", "first_name", "last_name", "nomor_induk"];
 
 /**
  * Directus proxy.
@@ -142,12 +146,21 @@ export default defineEventHandler(async (event) => {
       if (event.method !== "GET" || (sub && segments.length > 2)) {
         throw forbidden();
       }
-      // Serve the name fields only, regardless of what was requested.
-      const requestedFields = requestUrl.searchParams
-        .getAll("fields")
+      // Serve only the whitelisted fields, regardless of what was requested.
+      // Directus accepts `fields`, `fields[]` and `fields[0]` forms, so strip
+      // every variant before applying the whitelist — otherwise `fields[]`
+      // would bypass the check and expose arbitrary user columns.
+      const requestedFields: string[] = [];
+      for (const key of [...requestUrl.searchParams.keys()]) {
+        if (!key.toLowerCase().startsWith("fields")) continue;
+        requestedFields.push(...requestUrl.searchParams.getAll(key));
+        requestUrl.searchParams.delete(key);
+      }
+      const normalizedFields = requestedFields
         .flatMap((value) => value.split(","))
+        .map((field) => field.trim())
         .filter(Boolean);
-      if (requestedFields.some((field) => !USER_FIELDS.includes(field))) {
+      if (normalizedFields.some((field) => !USER_FIELDS.includes(field))) {
         throw forbidden();
       }
       requestUrl.searchParams.set("fields", USER_FIELDS.join(","));
