@@ -100,7 +100,10 @@ export default defineNuxtConfig({
       process.env.KANDAGA_PAUS_USER_URL ??
       "https://paus.unpad.ac.id/api/accounts",
     // Only set this if a different callback URL is registered with PAuS.
-    pausRedirectUrl: process.env.KANDAGA_PAUS_REDIRECT_URL,
+    // Accept both spellings — the pm2 env historically used _URI.
+    pausRedirectUrl:
+      process.env.KANDAGA_PAUS_REDIRECT_URL ??
+      process.env.KANDAGA_PAUS_REDIRECT_URI,
     // Google OAuth (built-in nuxt-auth-utils provider)
     oauth: {
       google: {

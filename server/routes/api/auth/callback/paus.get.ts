@@ -80,8 +80,16 @@ export default defineEventHandler(async (event) => {
       redirect_uri: redirectUrl,
       code: String(query.code),
     }).toString(),
-  }).catch((error) => {
-    console.error("[auth/paus] token exchange failed:", error?.message);
+  }).catch(async (error) => {
+    console.error(
+      `[auth/paus] token exchange failed (redirect_uri=${redirectUrl}):`,
+      error?.message,
+    );
+    try {
+      console.error("[auth/paus] PAuS response:", await error?.response?.text());
+    } catch {
+      /* body already consumed or unavailable */
+    }
     return null;
   });
 
