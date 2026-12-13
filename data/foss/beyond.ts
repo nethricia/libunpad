@@ -106,6 +106,26 @@ export const beyondFoss = [
     fossPath: "penpot",
   },
   {
+    slug: "geogebra",
+    name: "GeoGebra",
+    type: "free-edu",
+    logo: "/images/foss/geogebra/app.png",
+    icon: "i-mdi-function-variant",
+    replaces: ["— (perangkat lunak matematika)"],
+    license: "Free-edu (kode sumber EUPL; gratis khusus non-komersial)",
+    platforms: ["Web", "Windows", "macOS", "Linux", "Mobile"],
+    officialUrl: "https://www.geogebra.org",
+    summary: {
+      id: "Perangkat lunak matematika dinamis: geometri, aljabar, kalkulus, grafik, dan statistik dalam satu aplikasi. Gratis sepenuhnya untuk mahasiswa dan dosen dalam kegiatan akademik (khusus non-komersial); lebih dari 1 juta materi ajar komunitas tersedia di platformnya.",
+      en: "Dynamic mathematics software: geometry, algebra, calculus, graphing, and statistics in one application. Completely free for students and lecturers in academic activities (non-commercial only); over 1 million community teaching materials are available on its platform.",
+    },
+    limitNote: {
+      id: "Bukan FOSS murni: kode sumbernya terbuka (EUPL), tetapi installer dan materials-nya dibatasi khusus non-komersial. Untuk penggunaan akademik kampus (belajar & mengajar), selalu gratis, bukan bajakan, dan bukan juga masalah.",
+      en: "Not pure FOSS: its source code is open (EUPL), but installers and materials are restricted to non-commercial use. For campus academic use (study & teaching), it is always free, not pirated, and unproblematic.",
+    },
+    fossPath: null,
+  },
+  {
     slug: "github-student-pack",
     name: "GitHub Student Developer Pack",
     type: "free-edu",

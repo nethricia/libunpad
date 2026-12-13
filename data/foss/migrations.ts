@@ -138,8 +138,7 @@ export const fossMigrations = [
     },
   },
   {
-    slug: "notion-ke-obsidian",
-    title: { id: "Notion → Obsidian", en: "Notion → Obsidian" },
+    slug: "notion-ke-obsidian",    title: { id: "Notion → Obsidian", en: "Notion → Obsidian" },
     icon: "i-mdi-notebook-outline",
     duration: { id: "± 1-2 jam", en: "± 1-2 hours" },
     difficulty: { id: "Menengah", en: "Medium" },
@@ -180,6 +179,51 @@ export const fossMigrations = [
     tips: {
       id: "Biarkan Notion tetap terakses read-only selama sebulan sebagai referensi, lalu tutup. Jangan hapus ekspor .zip asli; itu arsip Anda.",
       en: "Keep Notion accessible read-only for a month as reference, then close it. Don't delete the original .zip export; that's your archive.",
+    },
+  },
+  {
+    slug: "canva-ke-penpot-scribus",
+    title: { id: "Canva → Penpot, Doory & Scribus", en: "Canva → Penpot, Doory & Scribus" },
+    icon: "i-mdi-brush",
+    duration: { id: "± 1 jam", en: "± 1 hour" },
+    difficulty: { id: "Mudah", en: "Easy" },
+    intro: {
+      id: "Canva Pro dibayar tahunan dan fitur terbaiknya (brand kit, ekspor transparan, resize) dikunci di balik paywall. Kabar baiknya: katalog kami punya tiga pengganti sesuai kebutuhan — Doory untuk desain harian, Penpot untuk kolaborasi, Scribus untuk cetak. Berikut cara berpindah tanpa kehilangan aset.",
+      en: "Canva Pro is billed yearly and its best features (brand kit, transparent export, resize) are locked behind a paywall. The good news: our catalog has three replacements by need — Doory for daily design, Penpot for collaboration, Scribus for print. Here is how to switch without losing assets.",
+    },
+    steps: [
+      {
+        id: "Ekspor semua aset dari Canva: di setiap desain, Share → Download → pilih PNG (untuk gambar) atau SVG bila tersedia; kumpulkan juga logo dan elemen brand yang sering dipakai dari halaman Brand Kit.",
+        en: "Export all assets from Canva: in each design, Share → Download → choose PNG (for images) or SVG when available; also collect frequently used logos and brand elements from the Brand Kit page.",
+      },
+      {
+        id: "Simpan eksporan dalam folder terstruktur (assets/logos, assets/hasil-lama, dan lainnya) — folder ini menjadi perpustakaan aset Anda di aplikasi baru.",
+        en: "Keep exports in a structured folder (assets/logos, assets/old-designs, etc.) — this folder becomes your asset library in the new apps.",
+      },
+      {
+        id: "Pilih aplikasi sesuai kebutuhan: Doory bila Anda hanya butuh desain cepat bergaya Canva; Penpot bila perlu kolaborasi tim dan presisi; Scribus bila hasil akhirnya dicetak (poster, brosur, sertifikat).",
+        en: "Pick the app by need: Doory when you only need quick Canva-style designs; Penpot for team collaboration and precision; Scribus when the output is printed (posters, brochures, certificates).",
+      },
+      {
+        id: "Di Doory: unggah aset sebagai elemen dan bangun ulang desain yang sering dipakai sebagai template baru. Alurnya hampir identik dengan Canva, jadi adaptasinya cepat.",
+        en: "In Doory: upload assets as elements and rebuild frequently used designs as new templates. Its flow is nearly identical to Canva, so adaptation is quick.",
+      },
+      {
+        id: "Di Penpot: gunakan fitur Components untuk menyimpan logo dan elemen brand sebagai komponen yang bisa dipakai ulang — setara Brand Kit Canva, tetapi gratis dan formatnya terbuka.",
+        en: "In Penpot: use Components to store logos and brand elements as reusable components — Canva's Brand Kit equivalent, but free with open formats.",
+      },
+      {
+        id: "Di Scribus: buat dokumen dengan ukuran cetak presisi (A4/F4), atur margin, lalu tempatkan aset. Ekspor akhir sebagai PDF standar percetakan — tidak ada lagi watermark Canva pada desain berbayar.",
+        en: "In Scribus: create a document with precise print dimensions (A4/F4), set margins, then place assets. Export as a print-standard PDF — no more Canva watermarks on paid-feature designs.",
+      },
+      {
+        id: "Rapikan langganan: pastikan semua desain penting sudah diekspor dan dibangun ulang, lalu batalkan langganan Canva sebelum periode penagihan berikutnya.",
+        en: "Tidy up the subscription: confirm all important designs are exported and rebuilt, then cancel the Canva subscription before the next billing period.",
+      },
+    ],
+    tips: {
+      id: "Simpan ekspor Canva asli (.zip) minimal sampai Anda yakin semua kebutuhan tergantikan — itu arsip Anda. Untuk desain yang hanya ada di Canva (banyak kolaborator), ekspor versi final saja; tidak perlu membangun ulang semuanya.",
+      en: "Keep the original Canva exports (.zip) at least until you're sure everything is replaced — that's your archive. For designs that live only in Canva (many collaborators), export the final versions only; no need to rebuild everything.",
     },
   },
 ];

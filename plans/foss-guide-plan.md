@@ -219,6 +219,13 @@ Reusable on hub, tool pages, and Beyond FOSS page. Data:
       PdfCraft/FilmCraft/DesignCraft/DeckCraft/WordCraft/GridCraft/CADCraft +
       7 more). Free core + paid AI credits framing. Assets fetched from
       official sources. Catalog: 43 tools across 14 categories.
+- [x] **22. Reconciliation & gaps** — gap analysis of 90 referenced commercial
+      products vs catalog. Added draw.io (Visio/Lucidchart replacement,
+      productivity) and Gephi (network analysis, BI — cited 10k+ publications)
+      with assets; GeoGebra added to Beyond FOSS (free-edu, honest non-FOSS
+      framing); replaces lists extended (Zotero+Citavi, Penpot+Trello,
+      Excalidraw+Visio). New migration guide: Canva → Penpot/Doory/Scribus.
+      Catalog: 45 tools, 6 migration guides.
 
 ## Status: ✅ COMPLETE — all planned features built, all assets in place
 
