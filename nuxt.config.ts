@@ -87,6 +87,11 @@ export default defineNuxtConfig({
     // Nuxt's `appSecret`; NUXT_APP_SECRET overrides this at runtime.
     appSecret:
       process.env.NUXT_APP_SECRET ?? process.env.AUTH_KANDAGA_SECRET ?? "",
+    public: {
+      // Canonical site origin, used for absolute og:url / og:image URLs.
+      // NUXT_PUBLIC_SITE_URL overrides this at runtime.
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? "https://kandaga.unpad.ac.id",
+    },
     // PAuS OAuth (custom provider — see server/routes/auth/paus.get.ts)
     pausClientId: process.env.KANDAGA_PAUS_CLIENT_ID,
     pausClientSecret: process.env.KANDAGA_PAUS_CLIENT_SECRET,

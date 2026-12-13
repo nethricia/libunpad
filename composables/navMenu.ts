@@ -273,6 +273,17 @@ export const menuContent = () => {
       deskripsiEN: "",
       imgUrl: "",
     },
+    {
+      id: 25,
+      name: "Perangkat Lunak Libre & FOSS",
+      url: "/panduan/software",
+      nameEN: "Free & Open Source Software",
+      urlEN: "/en/panduan/software",
+      deskripsi:
+        "Panduan perangkat lunak legal, gratis, dan terbuka (FOSS) untuk riset dan kegiatan akademik, alternatif dari perangkat lunak komersial yang mahal atau berisiko. Lengkap dengan pengantar, katalog perangkat, panduan migrasi, perbandingan biaya, dan konsultasi pemasangan bersama pustakawan.",
+      deskripsiEN: "",
+      imgUrl: "",
+    },
   ];
 
   const allMenu = [...tentang, ...layanan, ...koleksi, ...panduan];

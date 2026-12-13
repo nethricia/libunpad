@@ -1,0 +1,216 @@
+// Kandaga FOSS Guide - "Beyond FOSS" entries
+// Legal & free-to-start options that are NOT FOSS: free tiers, self-hosted,
+// and education programs. type: "freemium" | "self-hosted" | "free-edu"
+
+export const beyondFoss = [
+  {
+    slug: "notebooklm",
+    category: "ai-reading",
+    name: "NotebookLM",
+    type: "freemium",
+    logo: "/images/foss/notebooklm/app.png",
+    icon: "i-mdi-robot-outline",
+    replaces: ["(kategori baru)"],
+    license: "Proprietary (layanan Google, tier gratis)",
+    platforms: ["Web"],
+    officialUrl: "https://notebooklm.google.com",
+    summary: {
+      id: "Unggah PDF/jurnal lalu tanyakan isinya, buat ringkasan, peta pikiran, bahkan audio overview. Gratis dengan akun Google; data Anda digunakan sesuai kebijakan Google, jadi jangan unggah dokumen yang belum dipublikasikan bila menurut Anda itu sensitif.",
+      en: "Upload PDFs/journals then ask about their contents, generate summaries, mind maps, even audio overviews. Free with a Google account; your data is handled per Google's policy; don't upload unpublished documents you consider sensitive.",
+    },
+    limitNote: {
+      id: "Bukan FOSS dan cloud-only. Batas tier gratis: jumlah notebook dan sumber per notebook. Untuk pendekatan self-hosted, lihat Open Notebook di bawah.",
+      en: "Not FOSS and cloud-only. Free-tier limits: number of notebooks and sources per notebook. For a self-hosted approach, see Open Notebook below.",
+    },
+    fossPath: "open-notebook",
+  },
+  {
+    slug: "open-notebook",
+    category: "ai-reading",
+    name: "Open Notebook",
+    type: "self-hosted",
+    logo: "/images/foss/open-notebook/app.png",
+    icon: "i-mdi-robot-happy-outline",
+    replaces: ["NotebookLM"],
+    license: "MIT",
+    platforms: ["Self-hosted (Docker)"],
+    officialUrl: "https://www.open-notebook.ai",
+    summary: {
+      id: "Alternatif NotebookLM yang self-hosted dan FOSS: jalankan di komputer/server sendiri dengan model AI pilihan Anda (termasuk model lokal via Ollama). Dokumen riset tidak pernah meninggalkan server Anda, yang penting untuk data yang belum dipublikasikan.",
+      en: "A self-hosted FOSS NotebookLM alternative: run it on your own computer/server with the AI model of your choice (including local models via Ollama). Research documents never leave your server, which is important for unpublished data.",
+    },
+    limitNote: {
+      id: "Butuh kemampuan teknis untuk memasang (Docker). Konsultasikan dengan pustakawan bila fakultas ingin menyediakannya sebagai layanan bersama.",
+      en: "Requires technical skill to deploy (Docker). Consult the librarian if your faculty wants to provide it as a shared service.",
+    },
+    fossPath: null,
+  },
+  {
+    slug: "overleaf",
+    name: "Overleaf (free tier)",
+    type: "freemium",
+    logo: "/images/foss/overleaf/app.png",
+    icon: "i-mdi-language-markdown-outline",
+    replaces: ["(melengkapi LaTeX lokal)"],
+    license: "Proprietary (kode sumber diterbitkan, layanan cloud gratis terbatas)",
+    platforms: ["Web"],
+    officialUrl: "https://www.overleaf.com",
+    summary: {
+      id: "LaTeX di browser tanpa instalasi: cara termudah mulai LaTeX. Tier gratis: satu kolaborator per proyek dan batas jumlah proyek aktif; sudah lebih dari cukup untuk skripsi pribadi atau tugas mata kuliah.",
+      en: "LaTeX in the browser without installation: the easiest way to start LaTeX. Free tier: one collaborator per project and a limit on active projects; already more than enough for a personal thesis or course assignments.",
+    },
+    limitNote: {
+      id: "Batas kolaborator membuat penulisan tim besar butuh langganan. Jalur FOSS penuh: TeXstudio + TeX Live di komputer sendiri (lihat panduan LaTeX).",
+      en: "Collaborator limits mean large team writing needs a subscription. The fully FOSS route: TeXstudio + TeX Live on your own computer (see the LaTeX guide).",
+    },
+    fossPath: "latex-texstudio",
+  },
+  {
+    slug: "canva-free",
+    name: "Canva (free tier)",
+    type: "freemium",
+    logo: "/images/foss/canva-free/app.png",
+    icon: "i-mdi-image-filter-center-focus",
+    replaces: ["(melengkapi Inkscape/Krita)"],
+    license: "Proprietary (tier gratis)",
+    platforms: ["Web"],
+    officialUrl: "https://www.canva.com",
+    summary: {
+      id: "Desain poster/presentasi berbasis template, cepat untuk kebutuhan kegiatan kampus. Tier gratis mencakup ribuan template; output tertentu (elemen berbayar) ber-watermark bila dipakai.",
+      en: "Template-based poster/presentation design, quick for campus event needs. The free tier includes thousands of templates; certain outputs (paid elements) carry watermarks if used.",
+    },
+    limitNote: {
+      id: "Bukan FOSS; fitur brand kit & aset premium berbayar. Jalur FOSS: Inkscape untuk poster vektor presisi, Krita untuk ilustrasi.",
+      en: "Not FOSS; brand kit & premium assets are paid. The FOSS route: Inkscape for precise vector posters, Krita for illustration.",
+    },
+    fossPath: "inkscape",
+  },
+  {
+    slug: "figma-free",
+    name: "Figma (free tier)",
+    type: "freemium",
+    logo: "/images/foss/figma-free/app.png",
+    icon: "i-mdi-vector-square",
+    replaces: ["(melengkapi Inkscape)"],
+    license: "Proprietary (tier gratis)",
+    platforms: ["Web"],
+    officialUrl: "https://www.figma.com",
+    summary: {
+      id: "Desain UI/prototyping kolaboratif, relevan untuk proyek informatika/sistem informasi. Tier gratis: 3 file kolaboratif; file draf/desain pribadi tak terbatas.",
+      en: "Collaborative UI design/prototyping, relevant for informatics/IS projects. Free tier: 3 collaborative files; personal draft/design files are unlimited.",
+    },
+    limitNote: {
+      id: "Bukan FOSS. Jalur FOSS: Penpot, self-hosted atau cloud gratis, dengan format file terbuka.",
+      en: "Not FOSS. The FOSS route: Penpot, self-hosted or free cloud, with an open file format.",
+    },
+    fossPath: "penpot",
+  },
+  {
+    slug: "github-student-pack",
+    name: "GitHub Student Developer Pack",
+    type: "free-edu",
+    logo: "/images/foss/github-student-pack/app.png",
+    icon: "i-mdi-github",
+    replaces: ["(program edukasi)"],
+    license: "Berbagai lisensi, gratis dengan status mahasiswa",
+    platforms: ["Web"],
+    officialUrl: "https://education.github.com/pack",
+    summary: {
+      id: "Verifikasi status mahasiswa (email kampus) dan dapatkan puluhan alat gratis: GitHub Pro, Copilot (edukasi), domain, cloud credits, dan lainnya. Ingat: 'gratis untuk mahasiswa' ≠ FOSS; banyak yang berbayar setelah Anda lulus.",
+      en: "Verify student status (campus email) and get dozens of free tools: GitHub Pro, Copilot (education), domains, cloud credits, and more. Remember: 'free for students' ≠ FOSS; many become paid after you graduate.",
+    },
+    limitNote: {
+      id: "Manfaat berakhir atau berubah menjadi berbayar setelah kelulusan; strategi bagus untuk belajar, bukan untuk menggantung produksi riset jangka panjang.",
+      en: "Benefits expire or turn paid after graduation: a great learning strategy, not a foundation for long-term research production.",
+    },
+    fossPath: null,
+  },
+  {
+    slug: "hemingway",
+    category: "writing-assist",
+    name: "Hemingway Editor (web gratis)",
+    type: "freemium",
+    logo: "/images/foss/hemingway/app.png",
+    icon: "i-mdi-format-letter-spacing",
+    replaces: ["— (melengkapi asisten penulisan)"],
+    license: "Proprietary (web gratis, desktop berbayar)",
+    platforms: ["Web", "Desktop (berbayar)"],
+    officialUrl: "https://hemingwayapp.com",
+    summary: {
+      id: "Editor yang menilai kejelasan tulisan: kalimat panjang, kata kerja pasif, dan kata rumit disorot agar tulisan lebih langsung. Versi web gratis untuk menyunting; versi desktop berbayar untuk ekspor format.",
+      en: "An editor that scores writing clarity: long sentences, passive voice, and complex words are highlighted for more direct writing. The free web version for editing; paid desktop for format export.",
+    },
+    limitNote: {
+      id: "Bukan FOSS; versi desktop berbayar (± Rp 300.000). Untuk pemeriksaan tata bahasa nyata gunakan Harper/LanguageTool; Hemingway fokus gaya dan keterbacaan.",
+      en: "Not FOSS; paid desktop version (± Rp 300,000). For actual grammar checking use Harper/LanguageTool; Hemingway focuses on style and readability.",
+    },
+    fossPath: "harper",
+  },
+  {
+    slug: "deepl",
+    name: "DeepL (free tier)",
+    type: "freemium",
+    logo: "/images/foss/deepl/app.png",
+    icon: "i-mdi-translate",
+    replaces: ["Google Translate (kualitas lebih rendah)"],
+    license: "Proprietary (tier gratis)",
+    platforms: ["Web", "Windows", "macOS", "Mobile"],
+    officialUrl: "https://www.deepl.com/translator",
+    summary: {
+      id: "Terjemahan mesin dengan kualitas natural tinggi: membantu memahami abstrak jurnal berbahasa asing dan merapikan draf terjemahan Anda. Tier gratis dengan batas karakter per bulan; berbayar untuk volume besar.",
+      en: "High-quality natural machine translation: helps understand foreign-language journal abstracts and polish your translation drafts. Free tier with monthly character limits; paid for high volume.",
+    },
+    limitNote: {
+      id: "Bukan FOSS dan cloud-only: jangan unggah dokumen yang belum dipublikasikan atau data sensitif. Untuk terjemahan offline penuh ada model lokal (misal LibreTranslate self-hosted), namun kualitasnya lebih rendah.",
+      en: "Not FOSS and cloud-only: don't upload unpublished documents or sensitive data. For fully offline translation there are local models (e.g. self-hosted LibreTranslate), though with lower quality.",
+    },
+    fossPath: null,
+  },
+  {
+    slug: "grammarly-free",
+    category: "writing-assist",
+    name: "Grammarly (free tier)",
+    type: "freemium",
+    logo: "/images/foss/grammarly/app.png",
+    icon: "i-mdi-check-decagram-outline",
+    replaces: ["— (pembanding)"],
+    license: "Proprietary (tier gratis)",
+    platforms: ["Web", "Browser extension", "Windows", "macOS"],
+    officialUrl: "https://www.grammarly.com",
+    summary: {
+      id: "Pemeriksa tata bahasa Inggris paling populer; tier gratis mencakup koreksi ejaan dan tata bahasa dasar. Seluruh tulisan diproses di cloud mereka, dan versi premium yang berlangganan membuka saran gaya serta penulisan ulang AI.",
+      en: "The most popular English grammar checker; the free tier covers spelling and basic grammar. All writing is processed in their cloud, and the premium subscription unlocks style suggestions and AI rewrites.",
+    },
+    limitNote: {
+      id: "Bukan FOSS, cloud-only, dan telemetri aktif secara bawaan. Untuk koreksi yang berjalan lokal tanpa mengunggah draf ke server, lihat jalur FOSS di bawah.",
+      en: "Not FOSS, cloud-only, and telemetry on by default. For local correction without uploading drafts to servers, see the FOSS path below.",
+    },
+    fossPath: "harper",
+  },
+];
+
+// PIC / consultation contact - Chrisna Adhi Pranoto
+export const fossConsult = {
+  name: "Chrisna Adhi Pranoto",
+  role: {
+    id: "Pustakawan Kandaga",
+    en: "Kandaga Librarian",
+  },
+  photo: "/images/foss/pic/profile.jpg",
+  office: {
+    id: "Gd. Grha Kandaga, Kampus Unpad Jatinangor",
+    en: "Grha Kandaga Building, Unpad Jatinangor Campus",
+  },
+  emails: [
+    { address: "chrisna.adhi@unpad.ac.id", primary: true },
+    { address: "nethricia@proton.me", primary: false },
+  ],
+  // Social channels deliberately not shown on the contact card (kept here for
+  // possible future use). Consultation happens via email / the contact form.
+  socials: [],
+  contactUrl: "/kontak",
+  message: {
+    id: "Butuh bantuan memilih atau memasang perangkat lunak FOSS? Isi formulir kontak atau hubungi saya melalui kanal di bawah; konsultasi gratis untuk civitas akademika Unpad.",
+    en: "Need help choosing or installing FOSS? Fill in the contact form or reach me through the channels below; free consultation for Unpad's academic community.",
+  },
+};

@@ -16,6 +16,7 @@ const panduanList = [
   "Layanan dan Fasilitas",
   "Informasi Akademik",
   "Literasi Informasi",
+  "Perangkat Lunak Bebas & Open Source",
 ];
 const layananDanFasilitas = ref("Layanan dan Fasilitas");
 
@@ -69,6 +70,55 @@ const toggleLayanan = (value) => {
             </GenericBaseCard>
             <div>
               <p>Belum ada Informasi Akademik!</p>
+            </div>
+          </div>
+        </Transition>
+        <Transition>
+          <div class="w-full" v-show="layananDanFasilitas === 'Perangkat Lunak Bebas & Open Source'">
+            <GenericBaseCard class="bg-orange-2 px-4 py-2 mb-5 cursor-pointer">
+              <h3 class="text-center col-span-17 text-center">
+                Perangkat Lunak Bebas & Open Source
+              </h3>
+            </GenericBaseCard>
+            <div class="text-center mb-4">
+              <p class="italic text-sm">
+                Perangkat lunak legal, gratis, dan terbuka untuk riset, sebagai alternatif
+                dari perangkat lunak komersial yang mahal atau berisiko.
+              </p>
+            </div>
+            <div class="flex flex-col gap-3 md:(grid grid-cols-2)">
+              <GenericBaseCard class="bg-gray-1 h-full">
+                <div class="flex flex-col px-4 py-5 justify-center h-full">
+                  <h3 class="text-left">Panduan FOSS untuk Riset</h3>
+                  <p class="text-sm italic">
+                    Kumpulan perangkat lunak legal, gratis, dan terbuka (FOSS) sebagai
+                    alternatif Microsoft Office, SPSS, NVivo, Mendeley, Adobe, dan
+                    lainnya, lengkap dengan panduan instalasi, migrasi, dan
+                    perbandingan biaya.
+                  </p>
+                  <div class="flex my-3 text-center">
+                    <NuxtLink to="/panduan/software" class="action-btn">
+                      Jelajahi Panduan FOSS
+                    </NuxtLink>
+                  </div>
+                </div>
+              </GenericBaseCard>
+              <GenericBaseCard class="bg-gray-1 h-full">
+                <div class="flex flex-col px-4 py-5 justify-center h-full">
+                  <h3 class="text-left">Adopsi FOSS untuk Fakultas</h3>
+                  <p class="text-sm italic">
+                    Panduan bertahap bagi dosen dan fakultas untuk mengintegrasikan
+                    perangkat lunak terbuka ke kurikulum, laboratorium, dan
+                    administrasi, sehingga menekan biaya lisensi dan memperluas akses
+                    mahasiswa.
+                  </p>
+                  <div class="flex my-3 text-center">
+                    <NuxtLink to="/panduan/foss/adopsi-fakultas" class="action-btn">
+                      Panduan Adopsi
+                    </NuxtLink>
+                  </div>
+                </div>
+              </GenericBaseCard>
             </div>
           </div>
         </Transition>

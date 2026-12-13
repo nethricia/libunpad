@@ -7,7 +7,7 @@ export default defineEventHandler((event) => {
       deskripsiEN:
         "Academic tools and resources that help researchers in literature review, data collection, analysis, writing, and collaboration.",
       icon: "i-mdi-spanner",
-      slug: "/panduan",
+      slug: "/panduan/software",
     },
     {
       namaTools: "Koleksi Digital",
@@ -25,7 +25,7 @@ export default defineEventHandler((event) => {
       deskripsiEN:
         "Online access to e-books, articles, and research papers through libraries or platforms for research and education.",
       icon: "i-mdi-books",
-      slug: "/panduan",
+      slug: "/panduan/akses-jurnal",
     },
     {
       namaTools: "Kursus untuk Akademik",
