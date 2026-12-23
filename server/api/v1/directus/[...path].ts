@@ -71,7 +71,7 @@ const PUBLIC_AUTH_ACTIONS = new Set(["login", "logout", "refresh"]);
  * `nomor_induk` (NIP) is included because it is printed on public letters
  * (surat bebas pustaka / turnitin).
  */
-const USER_FIELDS = ["id", "first_name", "last_name", "nomor_induk"];
+const USER_FIELDS = ["id", "first_name", "last_name", "nomor_induk", "avatar"];
 
 /**
  * Directus proxy.

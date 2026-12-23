@@ -6,7 +6,10 @@ const { getUserById } = useDirectusUsers();
 const berita = await getItems({
   collection: "berita_kunjungan",
   params: {
-    search: route.params.id,
+    filter: {
+      slug: { _eq: route.params.id },
+      status: "published",
+    },
     limit: 1,
   },
 });

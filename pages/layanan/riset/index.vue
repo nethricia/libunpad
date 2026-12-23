@@ -30,7 +30,7 @@ const daataLayananRiset = await getItems({
       ></div>
     </div>
     <div class="max-w-7xl ma py-10">
-      <div id="contents" v-html="sanitizeHtml(daataLayananRiset.konten)" class="px-25" />
+      <div id="contents" v-html="sanitizeHtml(daataLayananRiset.konten)" class="article-prose px-25" />
     </div>
   </section>
 </template>

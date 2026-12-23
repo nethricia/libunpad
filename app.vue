@@ -206,6 +206,214 @@ strong {
   --at-apply: py-5;
 }
 
+/* Rich-text body rendered from Directus HTML (articles, pages, collections).
+   Every page that renders sanitized CMS content should use this class so the
+   typography, tables, media and code blocks look the same everywhere. */
+.article-prose {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: #2a2a2a;
+  overflow-wrap: break-word;
+}
+
+.article-prose > *:first-child {
+  margin-top: 0;
+}
+
+.article-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose p {
+  margin-bottom: 1.1rem;
+}
+
+.article-prose h1,
+.article-prose h2,
+.article-prose h3,
+.article-prose h4,
+.article-prose h5,
+.article-prose h6 {
+  color: #1a1a2e;
+  line-height: 1.3;
+  margin: 2.25rem 0 0.85rem;
+}
+
+.article-prose h1 {
+  font-size: 1.85rem;
+}
+
+.article-prose h2 {
+  font-size: 1.55rem;
+}
+
+.article-prose h3 {
+  font-size: 1.3rem;
+}
+
+.article-prose h4 {
+  font-size: 1.15rem;
+}
+
+.article-prose h5,
+.article-prose h6 {
+  font-size: 1rem;
+}
+
+.article-prose a {
+  color: #b45309;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(180, 83, 9, 0.4);
+}
+
+.article-prose a:hover {
+  color: #92400e;
+  text-decoration-color: currentColor;
+}
+
+.article-prose ul {
+  padding-left: 1.5rem;
+  list-style: disc;
+  margin-bottom: 1.1rem;
+}
+
+.article-prose ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+  margin-bottom: 1.1rem;
+}
+
+.article-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.article-prose li > ul,
+.article-prose li > ol {
+  margin: 0.4rem 0;
+}
+
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.75rem auto;
+  border-radius: 0.85rem;
+  box-shadow: 0 6px 24px rgba(26, 26, 46, 0.12);
+}
+
+.article-prose figure {
+  margin: 1.75rem 0;
+}
+
+.article-prose figcaption {
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.article-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 4px solid #f9b129;
+  background: rgba(249, 177, 41, 0.08);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #4a4a4a;
+}
+
+.article-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Directus content often carries wide journal/ebook tables: render them as
+   striped cards that scroll horizontally instead of overflowing the page. */
+.article-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.article-prose thead {
+  background: #1a1a2e;
+  color: #ffffff;
+}
+
+.article-prose th {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.article-prose td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.article-prose tbody tr:nth-child(even) {
+  background: rgba(249, 177, 41, 0.06);
+}
+
+.article-prose tbody tr:hover {
+  background: rgba(249, 177, 41, 0.12);
+}
+
+.article-prose code {
+  background: #f3f4f6;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.875em;
+}
+
+.article-prose pre {
+  background: #1a1a2e;
+  color: #f8f8f2;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.article-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.article-prose hr {
+  border: 0;
+  height: 1px;
+  background: #e5e7eb;
+  margin: 2rem 0;
+}
+
+.article-prose mark {
+  background: rgba(249, 177, 41, 0.35);
+  padding: 0 0.2rem;
+  border-radius: 0.25rem;
+}
+
+.article-prose strong {
+  color: #1a1a2e;
+  font-weight: 700;
+}
+
+.article-prose iframe {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.article-prose sup {
+  font-size: 0.75em;
+}
+
 .content-layer {
   --at-apply: max-w-7xl ma;
 }

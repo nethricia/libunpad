@@ -6,7 +6,10 @@ const { getUserById } = useDirectusUsers();
 const berita = await getItems({
   collection: "artikel",
   params: {
-    search: route.params.id,
+    filter: {
+      slug: { _eq: route.params.id },
+      status: "published",
+    },
     limit: 1,
   },
 });
@@ -228,37 +231,6 @@ const namaPenulis = `${getPenulis.first_name} ${getPenulis.last_name}`;
   .article-body {
     padding: 1.5rem;
   }
-}
-
-.article-prose {
-  font-size: 1rem;
-  line-height: 1.8;
-  color: #2a2a2a;
-  text-align: justify;
-}
-
-.article-prose :deep(h1),
-.article-prose :deep(h2),
-.article-prose :deep(h3) {
-  color: #1a1a1a;
-  font-weight: 700;
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.article-prose :deep(p) {
-  margin-bottom: 1rem;
-}
-
-.article-prose :deep(img) {
-  border-radius: 0.75rem;
-  max-width: 100%;
-  height: auto;
-}
-
-.article-prose :deep(a) {
-  color: #f9b129;
-  text-decoration: underline;
 }
 
 .updated-note {
