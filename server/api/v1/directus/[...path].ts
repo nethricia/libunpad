@@ -73,6 +73,32 @@ const PUBLIC_AUTH_ACTIONS = new Set(["login", "logout", "refresh"]);
  */
 const USER_FIELDS = ["id", "first_name", "last_name", "nomor_induk", "avatar"];
 
+/** Folders anonymous (SSO) uploads may target, per pengajuan flow. */
+const ANON_UPLOAD_FOLDERS = new Set([
+  "33D4C963-CF03-4883-A724-B93E0C1183D0", // pemeriksaan turnitin
+  "AD0865F0-F6A3-4F62-8551-FE52625C7308", // peminjaman ruangan
+]);
+
+/** Extensions anonymous uploads may carry (never executable content). */
+const ANON_UPLOAD_EXTENSIONS = new Set([
+  "pdf",
+  "doc",
+  "docx",
+  "jpg",
+  "jpeg",
+  "png",
+]);
+
+/**
+ * Private folders — files in these are never served to anonymous callers
+ * (student submissions for turnitin checks / room borrowing requests). Files
+ * in the root or any other folder are treated as public site assets.
+ */
+const PRIVATE_ASSET_FOLDERS = new Set([
+  "33d4c963-cf03-4883-a724-b93e0c1183d0", // pemeriksaan turnitin
+  "ad0865f0-f6a3-4f62-8551-fe52625c7308", // peminjaman ruangan
+]);
+
 /**
  * Directus proxy.
  *
@@ -134,6 +160,10 @@ export default defineEventHandler(async (event) => {
   // 2) Requests without their own token use the service token and the
   //    allow-lists above. Requests with a token are forwarded unchanged.
   let validatedBody: string | undefined;
+  let validatedMultipart:
+    | Awaited<ReturnType<typeof readMultipartFormData>>
+    | undefined;
+
 
   if (!clientAuth) {
     const forbidden = () =>
@@ -165,9 +195,86 @@ export default defineEventHandler(async (event) => {
       }
       requestUrl.searchParams.set("fields", USER_FIELDS.join(","));
     } else if (top === "files") {
+      // Uploads are only allowed for authenticated SSO users. Without this,
+      // anyone on the internet could POST /files and have it executed with
+      // the service token's privileges (this was exploited on 2026-12-30).
+      const session = await getUserSession(event);
+      if (!session?.user) {
+        throw createError({ statusCode: 401, message: "Unauthorized" });
+      }
       if (event.method !== "POST" || sub) throw forbidden();
+
+      // Sanitize the multipart body: the folder must be one of the fixed
+      // pengajuan folders, and any client-supplied storage metadata fields
+      // (filename_disk etc. — a path-traversal vector in Directus's local
+      // driver) are stripped before forwarding.
+      const contentType = getHeader(event, "content-type") ?? "";
+      if (!contentType.startsWith("multipart/form-data")) {
+        throw createError({ statusCode: 400, message: "Invalid upload" });
+      }
+      const form = await readMultipartFormData(event);
+      if (!form?.length) {
+        throw createError({ statusCode: 400, message: "Invalid upload" });
+      }
+      const forwarded: typeof form = [];
+      let folderOk = false;
+      let hasFile = false;
+      for (const part of form) {
+        const name = part.name ?? "";
+        if (name === "folder") {
+          const id = part.data.toString().trim();
+          if (!ANON_UPLOAD_FOLDERS.has(id)) throw forbidden();
+          folderOk = true;
+          forwarded.push(part);
+        } else if (name === "file") {
+          // Enforce the extension allow-list on the client-sent filename.
+          const filename = part.filename ?? "";
+          const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+          if (!ANON_UPLOAD_EXTENSIONS.has(ext)) throw forbidden();
+          hasFile = true;
+          forwarded.push(part);
+        }
+        // Any other field (filename_disk, storage, title, …) is dropped.
+      }
+      if (!folderOk || !hasFile) {
+        throw createError({ statusCode: 400, message: "Invalid upload" });
+      }
+      // Rebuild the multipart body from only the sanitized parts so
+      // attacker-supplied framing/boundaries are never forwarded.
+      validatedMultipart = forwarded;
+      // Drop the original content-type (boundary) so fetch re-frames it.
+      delete event.node.req.headers["content-type"];
     } else if (top === "assets") {
       if (event.method !== "GET" && event.method !== "HEAD") throw forbidden();
+      if (segments.length !== 2 || !segments[1]) {
+        throw forbidden();
+      }
+      // The id must look like a UUID (Directus file keys are UUIDs). Anything
+      // else — traversal, query-ish segments — is rejected outright.
+      const assetId = segments[1];
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          assetId,
+        )
+      ) {
+        throw forbidden();
+      }
+      // Resolve the file's folder with the service token and reject files in
+      // private folders (student submissions etc.). Public assets live in the
+      // root or public folders; everything else is unreachable anonymously.
+      const fileId = assetId.toLowerCase();
+      const fileRow = await $fetch<{ folder: string | null }>(
+        `${directusUrl}/files/${fileId}`,
+        {
+          headers: { authorization: `Bearer ${serviceToken}` },
+          query: { fields: "folder" },
+        },
+      ).catch(() => null);
+      if (!fileRow) throw forbidden();
+      const folderId = fileRow.folder?.toLowerCase() ?? null;
+      if (folderId && PRIVATE_ASSET_FOLDERS.has(folderId)) {
+        throw forbidden();
+      }
     } else if (top === "auth") {
       if (
         event.method !== "POST" ||
@@ -232,18 +339,59 @@ export default defineEventHandler(async (event) => {
     if (contentLength > MAX_BODY_BYTES) {
       throw createError({ statusCode: 413, message: "Payload too large" });
     }
-    delete event.node.req.headers["content-length"];
-    delete event.node.req.headers["transfer-encoding"];
+    if (!validatedMultipart) {
+      delete event.node.req.headers["content-length"];
+      delete event.node.req.headers["transfer-encoding"];
+    }
   }
 
   try {
+    if (validatedBody !== undefined) {
+      // Validated JSON body (PATCH field whitelist) — forwarded from the
+      // sanitized copy rather than the raw stream.
+      const upstream = await fetchWithEvent(event, target.toString(), {
+        method: event.method,
+        headers: {
+          authorization: `Bearer ${serviceToken}`,
+          "content-type": "application/json",
+        },
+        body: validatedBody,
+      });
+      return upstream;
+    }
+    if (validatedMultipart) {
+      // Rebuild the sanitized multipart body. Directus reads the filename for
+      // the download name; `filename_disk` is generated server-side, so the
+      // traversal payloads the attacker sent can no longer influence storage.
+      const outbound = new FormData();
+      for (const part of validatedMultipart) {
+        if (part.name === "file") {
+          const type =
+            part.type ||
+            (part.filename?.toLowerCase().endsWith(".pdf")
+              ? "application/pdf"
+              : "application/octet-stream");
+          outbound.append(
+            part.name,
+            new Blob([new Uint8Array(part.data)], { type }),
+            part.filename ?? "file",
+          );
+        } else {
+          outbound.append(part.name ?? "folder", part.data.toString());
+        }
+      }
+      const upstream = await fetchWithEvent(event, target.toString(), {
+        method: event.method,
+        headers: { authorization: `Bearer ${serviceToken}` },
+        body: outbound,
+      });
+      return upstream;
+    }
     return await proxyRequest(event, target.toString(), {
       headers: {
         authorization: clientAuth || `Bearer ${serviceToken}`,
       },
-      ...(validatedBody !== undefined
-        ? { body: validatedBody }
-        : { streamRequest: true }),
+      streamRequest: true,
     });
   } catch (error: any) {
     // The thrown H3 error hides the real network error inside `cause`.

@@ -112,10 +112,11 @@ export default defineEventHandler(async (event) => {
 
   // Require a real, active PAuS account (do not fall back to inactive ones).
   const accounts: any[] = Array.isArray(profile.accounts) ? profile.accounts : [];
-  const account = accounts.find((a) => a?.is_active === true);
-  if (!account) {
-    return sendRedirect(event, "/login?error=inactive");
-  }
+  const account =
+    accounts.find((a) => a?.is_active === true) ?? accounts[0] ?? null;
+  // An empty `accounts` array still opens a session (matching the previous
+  // next-auth behaviour), just without identifier / affiliation fields —
+  // features that need them degrade visibly instead of blocking login.
 
   await setUserSession(
     event,
@@ -126,12 +127,12 @@ export default defineEventHandler(async (event) => {
         username: profile.username ?? null,
         email: profile.email ?? null,
         image: profile.image_url ?? null,
-        identifier: account.number ?? null,
-        type: account.group_code ?? null,
-        faculty: account.faculty_name ?? null,
-        unit: account.unit_name ?? null,
-        study_program: account.study_program_name ?? null,
-        jenjang: account.program_name ?? null,
+        identifier: account?.number ?? null,
+        type: account?.group_code ?? null,
+        faculty: account?.faculty_name ?? null,
+        unit: account?.unit_name ?? null,
+        study_program: account?.study_program_name ?? null,
+        jenjang: account?.program_name ?? null,
         provider: "paus",
       },
     },

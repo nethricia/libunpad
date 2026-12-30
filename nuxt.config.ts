@@ -114,6 +114,13 @@ export default defineNuxtConfig({
       google: {
         clientId: process.env.AUTH_KANDAGA_GOOGLE_CLIENT_ID,
         clientSecret: process.env.AUTH_KANDAGA_GOOGLE_CLIENT_SECRET,
+        // Pin the callback so it is always https. Deriving it from the
+        // request produces http:// behind the nginx reverse proxy (Nitro
+        // does not always see X-Forwarded-Proto), which Google rejects with
+        // `redirect_uri_mismatch`.
+        redirectURL:
+          process.env.KANDAGA_OAUTH_GOOGLE_REDIRECT_URL ??
+          "https://kandaga.unpad.ac.id/api/auth/callback/google",
       },
     },
     urlApiKandaga: process.env.KANDAGA_URL_API_KANDAGA,
