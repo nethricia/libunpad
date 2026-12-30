@@ -339,10 +339,12 @@ export default defineEventHandler(async (event) => {
     if (contentLength > MAX_BODY_BYTES) {
       throw createError({ statusCode: 413, message: "Payload too large" });
     }
-    if (!validatedMultipart) {
-      delete event.node.req.headers["content-length"];
-      delete event.node.req.headers["transfer-encoding"];
-    }
+    // When the body is replaced (validated PATCH JSON or rebuilt multipart),
+    // the original framing headers no longer match — undici rejects the
+    // request with UND_ERR_INVALID_ARG unless they are dropped so fetch
+    // re-frames it.
+    delete event.node.req.headers["content-length"];
+    delete event.node.req.headers["transfer-encoding"];
   }
 
   try {
@@ -380,12 +382,15 @@ export default defineEventHandler(async (event) => {
           outbound.append(part.name ?? "folder", part.data.toString());
         }
       }
-      const upstream = await fetchWithEvent(event, target.toString(), {
+      // Use the event-bound $fetch: it handles undici's duplex/streaming
+      // requirements for multipart bodies and propagates upstream status
+      // codes instead of turning network errors into opaque failures.
+      return await event.$fetch(target.toString(), {
         method: event.method,
         headers: { authorization: `Bearer ${serviceToken}` },
         body: outbound,
+        ignoreResponseError: true,
       });
-      return upstream;
     }
     return await proxyRequest(event, target.toString(), {
       headers: {
