@@ -117,24 +117,16 @@ export const beritaType = (berita: any) => {
  *
  * Directus assets are no longer publicly readable, so the URL must go through
  * this app's authenticated proxy (`/api/v1/directus/assets/<id>`, service
- * token added server-side). An absolute URL on this site's own origin is
- * returned when available so `<NuxtImg>` (ipx provider) keeps working — the
- * host is already in the `image.domains` allowlist.
+ * token added server-side). The RELATIVE path is intentional and works for
+ * both consumers:
+ *   - plain `<img>` / `<a>`: browser hits the proxy directly;
+ *   - `<NuxtImg>`: the relative path reaches the custom /_ipx handler
+ *     (server/handlers/image-ipx.ts), whose IPX alias expands it to the
+ *     Directus base URL and fetches it with the service token.
  */
 export const directusImageUrl = (id: string | null | undefined) => {
   if (!id) return "";
-
-  const proxyPath = `/api/v1/directus/assets/${id}`;
-
-  let siteOrigin = "";
-  try {
-    siteOrigin = String(useRuntimeConfig().public.siteUrl ?? "").replace(/\/+$/, "");
-  } catch {
-    // Called outside a Nuxt context (e.g. a computed evaluated by unhead):
-    // the relative proxy path still works for plain <img>/<a> tags.
-  }
-
-  return siteOrigin ? `${siteOrigin}${proxyPath}` : proxyPath;
+  return `/api/v1/directus/assets/${id}`;
 };
 
 export const generateStrongPassword = (

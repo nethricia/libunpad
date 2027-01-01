@@ -190,6 +190,16 @@ export default defineNuxtConfig({
         target: "esnext",
       },
     },
+    // Custom IPX handler for images: serves local public files and fetches
+    // Directus assets (no longer publicly readable) with the service token —
+    // see server/handlers/image-ipx.ts. Registering this route makes
+    // @nuxt/image skip its own built-in IPX handler.
+    handlers: [
+      {
+        route: "/_ipx/**",
+        handler: "~/server/handlers/image-ipx.ts",
+      },
+    ],
   },
   vite: {
     esbuild: {
