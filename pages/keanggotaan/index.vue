@@ -230,7 +230,7 @@ definePageMeta({
           <!-- Avatar -->
           <div class="relative shrink-0">
             <img v-if="user" :src="user.avatar
-              ? `https://kandaga.unpad.ac.id/backoffice/assets/${user.avatar}.jpg`
+              ? `/api/v1/directus/assets/${user.avatar}.jpg`
               : 'https://upload.wikimedia.org/wikipedia/commons/1/14/No_Image_Available.jpg'
               " :alt="user?.first_name"
               class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-2xl border-4 border-white/60 shadow-lg" />
@@ -700,7 +700,7 @@ definePageMeta({
                   file.status_pengajuan === 'selesai'
                 ">
                   <NuxtLink v-for="(item, index) in file.berkas_hasil_pemeriksaan" :key="item.directus_files_id"
-                    :href="`https://kandaga.unpad.ac.id/backoffice/assets/${item.directus_files_id}?download`"
+                    :href="`/api/v1/directus/assets/${item.directus_files_id}?download`"
                     class="btn bg-unpad text-white text-xs py-1.5 px-4 w-full text-center block mb-1.5 inline-flex items-center justify-center gap-1.5"
                     target="_blank">
                     <div class="i-mdi-download w-3.5 h-3.5" />

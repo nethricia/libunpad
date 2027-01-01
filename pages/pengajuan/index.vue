@@ -16,7 +16,7 @@ const { data: fetchService } = await useFetch("/api/v1/layanan");
             <img
               v-if="user"
               :src="user.avatar
-                ? `https://kandaga.unpad.ac.id/backoffice/assets/${user.avatar}.jpg`
+                ? `/api/v1/directus/assets/${user.avatar}.jpg`
                 : 'https://upload.wikimedia.org/wikipedia/commons/1/14/No_Image_Available.jpg'"
               :alt="user?.first_name"
               class="w-24 h-24 object-cover rounded-2xl border-4 border-white/60 shadow-lg"

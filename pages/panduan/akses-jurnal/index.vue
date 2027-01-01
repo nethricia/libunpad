@@ -8,7 +8,7 @@ const { locale } = useI18n();
     <div class="ejournal-hero">
       <NuxtImg
         type="webp"
-        src="https://kandaga.unpad.ac.id/backoffice/assets/ACFE8D01-7E69-4905-B70A-6F043E94C7E8"
+        :src="directusImageUrl('ACFE8D01-7E69-4905-B70A-6F043E94C7E8')"
         class="ejournal-hero-img"
         alt="Panduan akses e-journal"
       />

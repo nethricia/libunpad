@@ -113,29 +113,28 @@ export const beritaType = (berita: any) => {
 }
 
 /**
- * Public URL for a file stored in Directus.
+ * URL for a file stored in Directus.
  *
- * Directus serves files at `<public base>/assets/<id>`, e.g.
- * `https://kandaga.unpad.ac.id/backoffice/assets/<id>`.
- *
- * Note: `config.public.directus.url` is the *API* endpoint (`/api/v1/directus`
- * proxy) and must not be used to build asset URLs.
+ * Directus assets are no longer publicly readable, so the URL must go through
+ * this app's authenticated proxy (`/api/v1/directus/assets/<id>`, service
+ * token added server-side). An absolute URL on this site's own origin is
+ * returned when available so `<NuxtImg>` (ipx provider) keeps working — the
+ * host is already in the `image.domains` allowlist.
  */
 export const directusImageUrl = (id: string | null | undefined) => {
   if (!id) return "";
 
-  let base = "";
+  const proxyPath = `/api/v1/directus/assets/${id}`;
+
+  let siteOrigin = "";
   try {
-    base = String(useRuntimeConfig().public.directusPublicUrl ?? "");
+    siteOrigin = String(useRuntimeConfig().public.siteUrl ?? "").replace(/\/+$/, "");
   } catch {
     // Called outside a Nuxt context (e.g. a computed evaluated by unhead):
-    // fall back to the same-origin proxy below.
+    // the relative proxy path still works for plain <img>/<a> tags.
   }
-  base = base.replace(/\/+$/, "");
 
-  // Fallback to the same-origin proxy when no public base is configured; the
-  // proxy adds the service token, so the file still loads.
-  return base ? `${base}/assets/${id}` : `/api/v1/directus/assets/${id}`;
+  return siteOrigin ? `${siteOrigin}${proxyPath}` : proxyPath;
 };
 
 export const generateStrongPassword = (
